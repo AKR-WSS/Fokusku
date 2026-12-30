@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FokusKu — Latihan Memori &amp; Fokus</title>
+  <style>
+    :root {
+      --bg: #f5f6f2;
+      --surface: #ffffff;
+      --surface-soft: #eef1ea;
+      --border: #dfe4da;
+      --text: #1e2722;
+      --muted: #5d6a62;
+      --accent: #2d6a58;
+      --accent-hover: #245547;
+      --accent-soft: #e2eee9;
+      --warn: #c85c42;
+      --warn-soft: #faeae6;
+      --gold: #c68a2c;
+      --gold-soft: #fbf3e2;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 4px 20px rgba(30, 39, 34, 0.06);
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(45, 106, 88, 0.35);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0 18px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(45, 106, 88, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-text span {
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.97);
+    }
+
+    .icon-btn.active {
+      background: var(--accent-soft);
+      border-color: rgba(45, 106, 88, 0.35);
+      color: var(--accent);
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Daily summary banner */
+    .daily-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .daily-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .daily-top h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .daily-top p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .pill-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .daily-note {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Game grid */
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 600px) {
+      .game-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .game-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      text-align: left;
+      box-shadow: var(--shadow);
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    .game-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(45, 106, 88, 0.4);
+      box-shadow: 0 8px 24px rgba(30, 39, 34, 0.08);
+    }
+
+    .game-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .game-emoji {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .game-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .game-card h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .game-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .game-best {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 500;
+    }
+
+    .game-best strong {
+      color: var(--text);
+    }
+
+    /* Quick tips card */
+    .tips-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .tips-card h3 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tips-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--muted);
+      display: grid;
+      gap: 6px;
+    }
+
+    /* Play Panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .back-btn:hover {
+      color: var(--text);
+      background: #e3e8de;
+    }
+
+    .panel-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .panel-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 4px 0 14px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .stat-box .label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-box .value {
+      font-size: 20px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mode-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .mode-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--surface-soft);
+      color: var(--muted);
+      border: 1px solid transparent;
+    }
+
+    .mode-pill.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(45, 106, 88, 0.3);
+    }
+
+    .status-bar {
+      min-height: 36px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .status-bar.ok {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .status-bar.err {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .primary-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+
+    .secondary-btn:hover {
+      background: #e3e8de;
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Game 1: Pola Lampu */
+    .pattern-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 320px;
+      margin: 0 auto;
+    }
+
+    .pattern-grid.grid-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      max-width: 340px;
+    }
+
+    .pattern-tile {
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      transition: background 0.14s ease, transform 0.1s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .pattern-tile:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .pattern-tile.lit {
+      background: var(--accent);
+      border-color: var(--accent-hover);
+      box-shadow: 0 0 0 4px rgba(45, 106, 88, 0.22);
+      transform: scale(1.03);
+    }
+
+    .pattern-tile.hit {
+      background: #3f8b74;
+      border-color: var(--accent);
+    }
+
+    .pattern-tile.miss {
+      background: var(--warn);
+      border-color: #a44630;
+    }
+
+    .pattern-tile:disabled {
+      cursor: default;
+    }
+
+    /* Game 2: Urutan Angka (Schulte) */
+    .schulte-grid {
+      display: grid;
+      gap: 8px;
+      max-width: 380px;
+      margin: 0 auto;
+    }
+
+    .schulte-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      transition: background 0.12s ease, transform 0.1s ease, color 0.12s ease;
+    }
+
+    .schulte-cell:hover:not(:disabled) {
+      background: #e4eae0;
+    }
+
+    .schulte-cell.done {
+      background: var(--accent-soft);
+      color: rgba(45, 106, 88, 0.55);
+      border-color: rgba(45, 106, 88, 0.2);
+      cursor: default;
+    }
+
+    .schulte-cell.wrong {
+      background: var(--warn-soft);
+      border-color: var(--warn);
+      color: var(--warn);
+      animation: shake 0.22s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    /* Game 3: Pasangkan Kartu */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .mem-card {
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 28px;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--accent-hover);
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+      user-select: none;
+    }
+
+    .mem-card .face-back {
+      font-size: 18px;
+      opacity: 0.7;
+    }
+
+    .mem-card.open,
+    .mem-card.matched {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .mem-card.matched {
+      background: var(--accent-soft);
+      border-color: rgba(45, 106, 88, 0.35);
+      cursor: default;
+    }
+
+    .mem-card:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    /* Game 4: Tahan Impuls (Go / No-Go) */
+    .gonogo-stage {
+      max-width: 360px;
+      margin: 0 auto;
+      background: var(--surface-soft);
+      border: 2px dashed var(--border);
+      border-radius: 20px;
+      height: 210px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .gonogo-stage.is-go {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      border-style: solid;
+    }
+
+    .gonogo-stage.is-nogo {
+      background: var(--warn-soft);
+      border-color: var(--warn);
+      border-style: solid;
+    }
+
+    .gonogo-symbol {
+      font-size: 56px;
+      line-height: 1;
+    }
+
+    .gonogo-word {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .gonogo-hint {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Breathing modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 28, 24, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 24px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+    }
+
+    .breath-circle-wrap {
+      width: 170px;
+      height: 170px;
+      margin: 18px auto;
+      display: grid;
+      place-items: center;
+    }
+
+    .breath-circle {
+      width: 96px;
+      height: 96px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 3px solid var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--accent);
+      transition: transform 3.8s ease-in-out, background 0.6s ease;
+    }
+
+    .breath-circle.expand {
+      transform: scale(1.55);
+      background: #cfe5dc;
+    }
+
+    .breath-label {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 4px 0 6px;
+    }
+
+    .breath-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Footer */
+    .foot {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 22px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand" id="homeBrand" role="button" tabindex="0" aria-label="Kembali ke beranda FokusKu">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>FokusKu</h1>
+          <span>Latihan memori &amp; anti doom-scroll</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="breathOpenBtn" type="button" title="Latihan napas singkat sebelum mulai">
+          <span>🌬️</span><span>Napas</span>
+        </button>
+        <button class="icon-btn active" id="soundToggleBtn" type="button" aria-pressed="true" title="Nyalakan atau matikan suara">
+          <span id="soundIcon">🔊</span><span id="soundLabel">Suara</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- HOME VIEW -->
+    <main id="view-home" class="view active">
+      <section class="daily-card" aria-label="Target latihan harian">
+        <div class="daily-top">
+          <div>
+            <h2>Target Hari Ini: 3 Sesi Singkat</h2>
+            <p id="dailySubtitle">Cukup 3–5 menit sehari untuk melatih ulang perhatian &amp; daya ingat.</p>
+          </div>
+          <div class="pill-stat">
+            <span id="dailyCountText">0 / 3 sesi</span>
+          </div>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="dailyProgressFill"></div>
+        </div>
+        <div class="daily-note">
+          <span id="streakText">Streak harian: 0 hari</span>
+          <span id="restTip">Berhenti sejenak saat target tercapai agar mata istirahat.</span>
+        </div>
+      </section>
+
+      <section class="game-grid" aria-label="Pilih permainan latihan">
+        <button class="game-card" type="button" data-open="pattern">
+          <div class="game-card-head">
+            <div class="game-emoji" aria-hidden="true">💡</div>
+            <span class="game-tag">Memori Kerja</span>
+          </div>
+          <h3>Pola Lampu</h3>
+          <p>Perhatikan urutan kotak yang menyala, lalu ulangi dengan tepat. Melatih ingatan jangka pendek.</p>
+          <div class="game-best">
+            <span>Rekor level</span>
+            <strong id="bestPatternLabel">Level 0</strong>
+          </div>
+        </button>
+
+        <button class="game-card" type="button" data-open="schulte">
+          <div class="game-card-head">
+            <div class="game-emoji" aria-hidden="true">🔢</div>
+            <span class="game-tag">Fokus Visual</span>
+          </div>
+          <h3>Urutan Angka</h3>
+          <p>Ketuk angka dari 1 sampai selesai secara berurutan. Cocok saat pikiran terasa buyar atau terburu-buru.</p>
+          <div class="game-best">
+            <span>Waktu terbaik (4×4)</span>
+            <strong id="bestSchulteLabel">Belum ada</strong>
+          </div>
+        </button>
+
+        <button class="game-card" type="button" data-open="memory">
+          <div class="game-card-head">
+            <div class="game-emoji" aria-hidden="true">🃏</div>
+            <span class="game-tag">Asosiasi</span>
+          </div>
+          <h3>Pasangkan Kartu</h3>
+          <p>Ingat posisi gambar yang terbuka lalu cocokkan pasangannya dengan langkah sesedikit mungkin.</p>
+          <div class="game-best">
+            <span>Langkah terbaik (12 kartu)</span>
+            <strong id="bestMemoryLabel">Belum ada</strong>
+          </div>
+        </button>
+
+        <button class="game-card" type="button" data-open="gonogo">
+          <div class="game-card-head">
+            <div class="game-emoji" aria-hidden="true">🛑</div>
+            <span class="game-tag">Kontrol Impuls</span>
+          </div>
+          <h3>Tahan Impuls</h3>
+          <p>Ketuk hanya saat tanda <strong>FOKUS</strong> muncul, dan tahan tangan saat tanda <strong>DISTRACT</strong> muncul.</p>
+          <div class="game-best">
+            <span>Akurasi terbaik</span>
+            <strong id="bestGonogoLabel">Belum ada</strong>
+          </div>
+        </button>
+      </section>
+
+      <section class="tips-card" aria-label="Tips cepat anti pelupa">
+        <h3>Kebiasaan Kecil agar Tidak Mudah Lupa</h3>
+        <ul class="tips-list">
+          <li><strong>Aturan 10 detik:</strong> Saat menaruh kunci, HP, atau dompet, ucapkan lokasinya dalam hati sekali.</li>
+          <li><strong>Satu hal per waktu:</strong> Hindari menonton video pendek sambil makan atau bekerja agar memori tidak tumpang tindih.</li>
+          <li><strong>Ganti scroll dengan jeda:</strong> Jika refleks membuka media sosial, coba tarik napas 4-4-4 dulu atau main 1 ronde singkat di sini.</li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- GAME 1: POLA LAMPU -->
+    <section id="view-pattern" class="view" aria-label="Permainan Pola Lampu">
+      <div class="panel">
+        <div class="panel-header">
+          <button class="back-btn" type="button" data-back="home">← Kembali</button>
+          <h2 class="panel-title">💡 Pola Lampu</h2>
+        </div>
+        <p class="panel-sub">Tonton urutan kotak yang menyala, lalu ketuk kotak yang sama sesuai urutannya.</p>
+
+        <div class="mode-pills" role="group" aria-label="Ukuran grid Pola Lampu">
+          <button class="mode-pill active" type="button" data-pattern-size="3">Grid 3×3 (Tenang)</button>
+          <button class="mode-pill" type="button" data-pattern-size="4">Grid 4×4 (Tantangan)</button>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="label">Level</div>
+            <div class="value" id="patLevel">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">Panjang Pola</div>
+            <div class="value" id="patLength">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">Rekor</div>
+            <div class="value" id="patBest">0</div>
+          </div>
+        </div>
+
+        <div class="status-bar" id="patStatus">Tekan "Mulai Latihan" saat sudah siap.</div>
+        <div class="pattern-grid" id="patGrid"></div>
+
+        <div class="btn-row">
+          <button class="primary-btn" id="patStartBtn" type="button">Mulai Latihan</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME 2: URUTAN ANGKA (SCHULTE) -->
+    <section id="view-schulte" class="view" aria-label="Permainan Urutan Angka">
+      <div class="panel">
+        <div class="panel-header">
+          <button class="back-btn" type="button" data-back="home">← Kembali</button>
+          <h2 class="panel-title">🔢 Urutan Angka</h2>
+        </div>
+        <p class="panel-sub">Ketuk angka secara berurutan dari <strong>1</strong> sampai angka terakhir. Jangan terburu-buru, jaga mata tetap rileks.</p>
+
+        <div class="mode-pills" role="group" aria-label="Ukuran tabel angka">
+          <button class="mode-pill" type="button" data-schulte-size="3">3×3 (9 angka)</button>
+          <button class="mode-pill active" type="button" data-schulte-size="4">4×4 (16 angka)</button>
+          <button class="mode-pill" type="button" data-schulte-size="5">5×5 (25 angka)</button>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="label">Cari Angka</div>
+            <div class="value" id="schTarget">1</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">Waktu</div>
+            <div class="value" id="schTime">0.0d</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">Salah Ketuk</div>
+            <div class="value" id="schErrors">0</div>
+          </div>
+        </div>
+
+        <div class="status-bar" id="schStatus">Ketuk angka 1 untuk memulai waktu.</div>
+        <div class="schulte-grid" id="schGrid"></div>
+
+        <div class="btn-row">
+          <button class="secondary-btn" id="schResetBtn" type="button">Acak Ulang</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME 3: PASANGKAN KARTU -->
+    <section id="view-memory" class="view" aria-label="Permainan Pasangkan Kartu">
+      <div class="panel">
+        <div class="panel-header">
+          <button class="back-btn" type="button" data-back="home">← Kembali</button>
+          <h2 class="panel-title">🃏 Pasangkan Kartu</h2>
+        </div>
+        <p class="panel-sub">Buka dua kartu sekaligus untuk mencari pasangan yang sama. Latih ingatan lokasi setiap simbol.</p>
+
+        <div class="mode-pills" role="group" aria-label="Jumlah pasangan kartu">
+          <button class="mode-pill active" type="button" data-mem-pairs="6">12 Kartu (6 pasang)</button>
+          <button class="mode-pill" type="button" data-mem-pairs="8">16 Kartu (8 pasang)</button>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="label">Pasangan</div>
+            <div class="value" id="memFound">0 / 6</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">Langkah</div>
+            <div class="value" id="memMoves">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">Rekor</div>
+            <div class="value" id="memBest">-</div>
+          </div>
+        </div>
+
+        <div class="status-bar" id="memStatus">Pilih kartu pertama untuk mulai mencocokkan.</div>
+        <div class="memory-grid" id="memGrid"></div>
+
+        <div class="btn-row">
+          <button class="secondary-btn" id="memResetBtn" type="button">Main Ulang</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME 4: TAHAN IMPULS (GO / NO-GO) -->
+    <section id="view-gonogo" class="view" aria-label="Permainan Tahan Impuls">
+      <div class="panel">
+        <div class="panel-header">
+          <button class="back-btn" type="button" data-back="home">← Kembali</button>
+          <h2 class="panel-title">🛑 Tahan Impuls</h2>
+        </div>
+        <p class="panel-sub">Melatih otak berhenti sejenak sebelum bertindak: ketuk area tengah (atau tekan <strong>Spasi</strong>) hanya saat <strong>🌿 FOKUS</strong> muncul. Jangan ketuk saat <strong>📵 DISTRACT</strong> muncul.</p>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="label">Sisa Sinyal</div>
+            <div class="value" id="gngLeft">20</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">Benar</div>
+            <div class="value" id="gngHits">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">Terkecoh</div>
+            <div class="value" id="gngMiss">0</div>
+          </div>
+        </div>
+
+        <div class="status-bar" id="gngStatus">Siap melatih kontrol impuls? Tekan "Mulai Ronde".</div>
+
+        <div class="gonogo-stage" id="gngStage" role="button" tabindex="0" aria-label="Area ketuk sinyal fokus">
+          <div class="gonogo-symbol" id="gngSymbol">🎯</div>
+          <div class="gonogo-word" id="gngWord">SIAP</div>
+          <div class="gonogo-hint" id="gngHint">Ketuk hanya untuk 🌿 FOKUS</div>
+        </div>
+
+        <div class="btn-row">
+          <button class="primary-btn" id="gngStartBtn" type="button">Mulai Ronde (20 Sinyal)</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="foot">
+      Progres disimpan otomatis di perangkat ini. Dirancang tenang tanpa feed tak berujung.
+    </div>
+  </div>
+
+  <!-- Breathing Modal -->
+  <div class="modal-backdrop" id="breathModal" role="dialog" aria-modal="true" aria-labelledby="breathTitle">
+    <div class="modal-box">
+      <h2 id="breathTitle" style="margin:0; font-size:18px;">Reset Napas 4-4-4</h2>
+      <p style="margin:6px 0 0; font-size:13px; color:var(--muted);">Tiga siklus singkat untuk menenangkan pikiran sebelum berlatih.</p>
+      <div class="breath-circle-wrap">
+        <div class="breath-circle" id="breathCircle">4</div>
+      </div>
+      <div class="breath-label" id="breathLabel">Siap mulai</div>
+      <p class="breath-sub" id="breathSub">Tekan tombol di bawah untuk memulai 3 siklus.</p>
+      <div class="btn-row">
+        <button class="primary-btn" id="breathStartBtn" type="button">Mulai</button>
+        <button class="secondary-btn" id="breathCloseBtn" type="button">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Safe storage ----------
+      const STORAGE_KEY = 'fokusku_stats_v1';
+      function getTodayKey() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function defaultState() {
+        return {
+          sound: true,
+          dailyDate: getTodayKey(),
+          dailySessions: 0,
+          streak: 0,
+          lastCompletedDate: '',
+          bestPattern: 0,
+          bestSchulte: {}, // key: size -> seconds
+          bestMemory: {},  // key: pairs -> moves
+          bestGonogo: null // accuracy %
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const merged = Object.assign(defaultState(), parsed);
+          if (!merged.bestSchulte) merged.bestSchulte = {};
+          if (!merged.bestMemory) merged.bestMemory = {};
+          const today = getTodayKey();
+          if (merged.dailyDate !== today) {
+            merged.dailyDate = today;
+            merged.dailySessions = 0;
+          }
+          return merged;
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage errors in restricted contexts
+        }
+      }
+
+      let state = loadState();
+
+      // ---------- Audio ----------
+      let audioCtx = null;
+      function ensureAudio() {
+        if (!state.sound) return null;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playTone(freq, duration = 0.14, type = 'sine', gainVal = 0.08) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      const PENTATONIC = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99];
+      function playSuccess() {
+        playTone(523.25, 0.14, 'sine', 0.07);
+        setTimeout(() => playTone(659.25, 0.22, 'sine', 0.07), 90);
+      }
+      function playError() {
+        playTone(190, 0.2, 'triangle', 0.07);
+      }
+      function playSoftClick() {
+        playTone(420, 0.05, 'sine', 0.04);
+      }
+
+      // ---------- Toast ----------
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      // ---------- Session tracking ----------
+      function recordSessionComplete(msg) {
+        const today = getTodayKey();
+        if (state.dailyDate !== today) {
+          state.dailyDate = today;
+          state.dailySessions = 0;
+        }
+        state.dailySessions += 1;
+
+        if (state.dailySessions === 1 && state.lastCompletedDate !== today) {
+          const prev = new Date();
+          prev.setDate(prev.getDate() - 1);
+          const yKey = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}-${String(prev.getDate()).padStart(2, '0')}`;
+          state.streak = (state.lastCompletedDate === yKey) ? (state.streak + 1) : 1;
+          state.lastCompletedDate = today;
+        }
+
+        saveState();
+        updateHomeStats();
+        if (state.dailySessions === 3) {
+          showToast('Target 3 sesi hari ini tercapai! Istirahatkan mata sejenak 🌿');
+        } else if (msg) {
+          showToast(msg);
+        }
+      }
+
+      function updateHomeStats() {
+        const count = Math.min(state.dailySessions, 3);
+        document.getElementById('dailyCountText').textContent = `${state.dailySessions} / 3 sesi`;
+        document.getElementById('dailyProgressFill').style.width = `${(count / 3) * 100}%`;
+        document.getElementById('streakText').textContent = `Streak harian: ${state.streak} hari`;
+        document.getElementById('dailySubtitle').textContent =
+          state.dailySessions >= 3
+            ? 'Bagus! Target harianmu sudah selesai. Tidak perlu memaksa terus.'
+            : 'Cukup 3–5 menit sehari untuk melatih ulang perhatian & daya ingat.';
+
+        document.getElementById('bestPatternLabel').textContent = `Level ${state.bestPattern || 0}`;
+        const sch4 = state.bestSchulte[4];
+        document.getElementById('bestSchulteLabel').textContent = sch4 ? `${sch4.toFixed(1)} detik` : 'Belum ada';
+        const mem6 = state.bestMemory[6];
+        document.getElementById('bestMemoryLabel').textContent = mem6 ? `${mem6} langkah` : 'Belum ada';
+        document.getElementById('bestGonogoLabel').textContent = state.bestGonogo !== null ? `${state.bestGonogo}%` : 'Belum ada';
+      }
+
+      // ---------- Sound toggle ----------
+      const soundBtn = document.getElementById('soundToggleBtn');
+      const soundIcon = document.getElementById('soundIcon');
+      const soundLabel = document.getElementById('soundLabel');
+      function renderSoundBtn() {
+        soundBtn.classList.toggle('active', state.sound);
+        soundBtn.setAttribute('aria-pressed', String(state.sound));
+        soundIcon.textContent = state.sound ? '🔊' : '🔇';
+        soundLabel.textContent = state.sound ? 'Suara' : 'Senyap';
+      }
+      soundBtn.addEventListener('click', () => {
+        state.sound = !state.sound;
+        saveState();
+        renderSoundBtn();
+        if (state.sound) playSoftClick();
+      });
+
+      // ---------- Navigation ----------
+      let activeView = 'home';
+      function stopAllTimers() {
+        clearPatternTimers();
+        stopSchulteTimer();
+        stopGonogoTimers();
+      }
+
+      function showView(name) {
+        stopAllTimers();
+        activeView = name;
+        document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+        const target = document.getElementById(`view-${name}`);
+        if (target) target.classList.add('active');
+        if (name === 'home') updateHomeStats();
+        if (name === 'pattern') initPatternBoard();
+        if (name === 'schulte') initSchulte();
+        if (name === 'memory') initMemory();
+        if (name === 'gonogo') resetGonogoUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.getElementById('homeBrand').addEventListener('click', () => showView('home'));
+      document.getElementById('homeBrand').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          showView('home');
+        }
+      });
+      document.querySelectorAll('[data-open]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          ensureAudio();
+          playSoftClick();
+          showView(btn.getAttribute('data-open'));
+        });
+      });
+      document.querySelectorAll('[data-back]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          playSoftClick();
+          showView(btn.getAttribute('data-back'));
+        });
+      });
+
+      // ============================================================
+      // GAME 1: POLA LAMPU (Working Memory Sequence)
+      // ============================================================
+      let patSize = 3;
+      let patSequence = [];
+      let patUserIdx = 0;
+      let patLevel = 0;
+      let patPlaying = false;
+      let patAccepting = false;
+      let patTimers = [];
+
+      function clearPatternTimers() {
+        patTimers.forEach((t) => clearTimeout(t));
+        patTimers = [];
+        patAccepting = false;
+        patPlaying = false;
+      }
+
+      function setPatStatus(text, kind = '') {
+        const el = document.getElementById('patStatus');
+        el.textContent = text;
+        el.className = 'status-bar' + (kind ? ` ${kind}` : '');
+      }
+
+      function initPatternBoard() {
+        clearPatternTimers();
+        const grid = document.getElementById('patGrid');
+        grid.className = 'pattern-grid' + (patSize === 4 ? ' grid-4' : '');
+        grid.innerHTML = '';
+        const total = patSize * patSize;
+        for (let i = 0; i < total; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pattern-tile';
+          btn.setAttribute('aria-label', `Kotak ${i + 1}`);
+          btn.disabled = true;
+          btn.addEventListener('click', () => handlePatternTap(i, btn));
+          grid.appendChild(btn);
+        }
+        patLevel = 0;
+        patSequence = [];
+        document.getElementById('patLevel').textContent = '0';
+        document.getElementById('patLength').textContent = '0';
+        document.getElementById('patBest').textContent = String(state.bestPattern || 0);
+        document.getElementById('patStartBtn').disabled = false;
+        document.getElementById('patStartBtn').textContent = 'Mulai Latihan';
+        setPatStatus('Tekan "Mulai Latihan" saat sudah siap.');
+      }
+
+      function setPatternTilesDisabled(disabled) {
+        document.querySelectorAll('#patGrid .pattern-tile').forEach((t) => {
+          t.disabled = disabled;
+        });
+      }
+
+      function flashTile(idx, cls = 'lit', dur = 420) {
+        const tiles = document.querySelectorAll('#patGrid .pattern-tile');
+        const tile = tiles[idx];
+        if (!tile) return;
+        tile.classList.add(cls);
+        playTone(PENTATONIC[idx % PENTATONIC.length], Math.min(dur / 1000, 0.35), 'sine', 0.08);
+        const t = setTimeout(() => tile.classList.remove(cls), dur);
+        patTimers.push(t);
+      }
+
+      function startPatternGame() {
+        clearPatternTimers();
+        ensureAudio();
+        patSequence = [];
+        patLevel = 0;
+        patPlaying = true;
+        document.getElementById('patStartBtn').disabled = true;
+        document.getElementById('patStartBtn').textContent = 'Sedang Berjalan...';
+        nextPatternRound();
+      }
+
+      function nextPatternRound() {
+        if (!patPlaying) return;
+        patLevel += 1;
+        patUserIdx = 0;
+        const total = patSize * patSize;
+        patSequence.push(Math.floor(Math.random() * total));
+        document.getElementById('patLevel').textContent = String(patLevel);
+        document.getElementById('patLength').textContent = String(patSequence.length);
+        setPatternTilesDisabled(true);
+        patAccepting = false;
+        setPatStatus('Perhatikan baik-baik urutan lampu...');
+
+        const stepMs = Math.max(460, 680 - patLevel * 18);
+        patSequence.forEach((tileIdx, i) => {
+          const t = setTimeout(() => {
+            flashTile(tileIdx, 'lit', Math.max(300, stepMs - 160));
+          }, 420 + i * stepMs);
+          patTimers.push(t);
+        });
+
+        const endT = setTimeout(() => {
+          if (!patPlaying) return;
+          patAccepting = true;
+          setPatternTilesDisabled(false);
+          setPatStatus('Giliranmu! Ulangi urutan yang tadi.');
+        }, 420 + patSequence.length * stepMs + 100);
+        patTimers.push(endT);
+      }
+
+      function handlePatternTap(idx, btn) {
+        if (!patPlaying || !patAccepting) return;
+        const expected = patSequence[patUserIdx];
+        if (idx === expected) {
+          btn.classList.add('hit');
+          playTone(PENTATONIC[idx % PENTATONIC.length], 0.16, 'sine', 0.08);
+          setTimeout(() => btn.classList.remove('hit'), 180);
+          patUserIdx += 1;
+
+          if (patUserIdx === patSequence.length) {
+            patAccepting = false;
+            setPatternTilesDisabled(true);
+            if (patLevel > state.bestPattern) {
+              state.bestPattern = patLevel;
+              saveState();
+              document.getElementById('patBest').textContent = String(state.bestPattern);
+            }
+            setPatStatus(`Hebat! Level ${patLevel} selesai.`, 'ok');
+            const t = setTimeout(nextPatternRound, 820);
+            patTimers.push(t);
+          }
+        } else {
+          btn.classList.add('miss');
+          playError();
+          setTimeout(() => btn.classList.remove('miss'), 350);
+          const completedLevels = Math.max(0, patLevel - 1);
+          patPlaying = false;
+          patAccepting = false;
+          setPatternTilesDisabled(true);
+          document.getElementById('patStartBtn').disabled = false;
+          document.getElementById('patStartBtn').textContent = 'Coba Lagi';
+          setPatStatus(`Kurang tepat. Kamu menyelesaikan ${completedLevels} level.`, 'err');
+          if (completedLevels >= 2) {
+            recordSessionComplete(`Sesi Pola Lampu selesai (Level ${completedLevels}).`);
+          }
+        }
+      }
+
+      document.getElementById('patStartBtn').addEventListener('click', startPatternGame);
+      document.querySelectorAll('[data-pattern-size]').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('[data-pattern-size]').forEach((p) => p.classList.remove('active'));
+          pill.classList.add('active');
+          patSize = Number(pill.getAttribute('data-pattern-size'));
+          initPatternBoard();
+        });
+      });
+
+      // ============================================================
+      // GAME 2: URUTAN ANGKA (Schulte Table)
+      // ============================================================
+      let schSize = 4;
+      let schTarget = 1;
+      let schErrors = 0;
+      let schStartTime = null;
+      let schTimerInt = null;
+      let schDone = false;
+
+      function stopSchulteTimer() {
+        if (schTimerInt) {
+          clearInterval(schTimerInt);
+          schTimerInt = null;
+        }
+      }
+
+      function setSchStatus(text, kind = '') {
+        const el = document.getElementById('schStatus');
+        el.textContent = text;
+        el.className = 'status-bar' + (kind ? ` ${kind}` : '');
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function initSchulte() {
+        stopSchulteTimer();
+        schTarget = 1;
+        schErrors = 0;
+        schStartTime = null;
+        schDone = false;
+        document.getElementById('schTarget').textContent = '1';
+        document.getElementById('schTime').textContent = '0.0d';
+        document.getElementById('schErrors').textContent = '0';
+        setSchStatus('Ketuk angka 1 untuk memulai waktu.');
+
+        const grid = document.getElementById('schGrid');
+        grid.style.gridTemplateColumns = `repeat(${schSize}, minmax(0, 1fr))`;
+        grid.style.maxWidth = schSize === 5 ? '410px' : '360px';
+        grid.innerHTML = '';
+
+        const total = schSize * schSize;
+        const nums = shuffle(Array.from({ length: total }, (_, i) => i + 1));
+        nums.forEach((n) => {
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = 'schulte-cell';
+          cell.textContent = String(n);
+          cell.style.fontSize = schSize === 5 ? '17px' : '21px';
+          cell.addEventListener('click', () => handleSchulteTap(n, cell));
+          grid.appendChild(cell);
+        });
+      }
+
+      function handleSchulteTap(num, cell) {
+        if (schDone || cell.classList.contains('done')) return;
+        ensureAudio();
+        const total = schSize * schSize;
+
+        if (num === schTarget) {
+          if (schTarget === 1) {
+            schStartTime = performance.now();
+            schTimerInt = setInterval(() => {
+              const sec = (performance.now() - schStartTime) / 1000;
+              document.getElementById('schTime').textContent = `${sec.toFixed(1)}d`;
+            }, 100);
+          }
+          cell.classList.add('done');
+          cell.disabled = true;
+          playTone(300 + (num / total) * 340, 0.09, 'sine', 0.06);
+
+          if (schTarget === total) {
+            stopSchulteTimer();
+            schDone = true;
+            const elapsed = (performance.now() - schStartTime) / 1000;
+            document.getElementById('schTime').textContent = `${elapsed.toFixed(1)}d`;
+            document.getElementById('schTarget').textContent = '✓';
+            playSuccess();
+
+            const prevBest = state.bestSchulte[schSize];
+            let msg = `Selesai dalam ${elapsed.toFixed(1)} detik!`;
+            if (!prevBest || elapsed < prevBest) {
+              state.bestSchulte[schSize] = elapsed;
+              saveState();
+              msg = `Rekor baru ${schSize}×${schSize}: ${elapsed.toFixed(1)} detik!`;
+            }
+            setSchStatus(msg, 'ok');
+            recordSessionComplete(`Sesi Urutan Angka selesai (${elapsed.toFixed(1)} detik).`);
+          } else {
+            schTarget += 1;
+            document.getElementById('schTarget').textContent = String(schTarget);
+            setSchStatus(`Lanjut cari angka ${schTarget}.`);
+          }
+        } else {
+          schErrors += 1;
+          document.getElementById('schErrors').textContent = String(schErrors);
+          cell.classList.add('wrong');
+          playError();
+          setTimeout(() => cell.classList.remove('wrong'), 240);
+          setSchStatus(`Itu angka ${num}. Cari angka ${schTarget} dulu ya.`, 'err');
+        }
+      }
+
+      document.getElementById('schResetBtn').addEventListener('click', () => {
+        playSoftClick();
+        initSchulte();
+      });
+      document.querySelectorAll('[data-schulte-size]').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('[data-schulte-size]').forEach((p) => p.classList.remove('active'));
+          pill.classList.add('active');
+          schSize = Number(pill.getAttribute('data-schulte-size'));
+          initSchulte();
+        });
+      });
+
+      // ============================================================
+      // GAME 3: PASANGKAN KARTU (Memory Match)
+      // ============================================================
+      const MEM_SYMBOLS = ['☕', '🌿', '📚', '🔑', '🎧', '🌙', '🕰️', '🧭'];
+      let memPairs = 6;
+      let memFlipped = [];
+      let memMatched = 0;
+      let memMoves = 0;
+      let memLocked = false;
+
+      function setMemStatus(text, kind = '') {
+        const el = document.getElementById('memStatus');
+        el.textContent = text;
+        el.className = 'status-bar' + (kind ? ` ${kind}` : '');
+      }
+
+      function initMemory() {
+        memFlipped = [];
+        memMatched = 0;
+        memMoves = 0;
+        memLocked = false;
+        document.getElementById('memFound').textContent = `0 / ${memPairs}`;
+        document.getElementById('memMoves').textContent = '0';
+        const best = state.bestMemory[memPairs];
+        document.getElementById('memBest').textContent = best ? String(best) : '-';
+        setMemStatus('Pilih kartu pertama untuk mulai mencocokkan.');
+
+        const deck = shuffle(MEM_SYMBOLS.slice(0, memPairs).flatMap((s) => [s, s]));
+        const grid = document.getElementById('memGrid');
+        grid.innerHTML = '';
+
+        deck.forEach((symbol, i) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'mem-card';
+          card.dataset.symbol = symbol;
+          card.dataset.index = String(i);
+          card.setAttribute('aria-label', `Kartu tertutup ${i + 1}`);
+          card.innerHTML = '<span class="face-back">•</span>';
+          card.addEventListener('click', () => handleMemoryFlip(card));
+          grid.appendChild(card);
+        });
+      }
+
+      function handleMemoryFlip(card) {
+        if (memLocked || card.classList.contains('open') || card.classList.contains('matched')) return;
+        ensureAudio();
+        playSoftClick();
+        card.classList.add('open');
+        card.textContent = card.dataset.symbol;
+        card.setAttribute('aria-label', card.dataset.symbol);
+        memFlipped.push(card);
+
+        if (memFlipped.length === 2) {
+          memMoves += 1;
+          document.getElementById('memMoves').textContent = String(memMoves);
+          const [a, b] = memFlipped;
+
+          if (a.dataset.symbol === b.dataset.symbol) {
+            a.classList.add('matched');
+            b.classList.add('matched');
+            a.disabled = true;
+            b.disabled = true;
+            memFlipped = [];
+            memMatched += 1;
+            document.getElementById('memFound').textContent = `${memMatched} / ${memPairs}`;
+            playTone(523.25, 0.14, 'sine', 0.07);
+
+            if (memMatched === memPairs) {
+              playSuccess();
+              const prevBest = state.bestMemory[memPairs];
+              let msg = `Semua cocok dalam ${memMoves} langkah!`;
+              if (!prevBest || memMoves < prevBest) {
+                state.bestMemory[memPairs] = memMoves;
+                saveState();
+                document.getElementById('memBest').textContent = String(memMoves);
+                msg = `Rekor baru! Selesai dalam ${memMoves} langkah.`;
+              }
+              setMemStatus(msg, 'ok');
+              recordSessionComplete(`Sesi Pasangkan Kartu selesai (${memMoves} langkah).`);
+            } else {
+              setMemStatus('Cocok! Lanjut cari pasangan berikutnya.', 'ok');
+            }
+          } else {
+            memLocked = true;
+            setMemStatus('Belum cocok — coba ingat posisinya.');
+            setTimeout(() => {
+              [a, b].forEach((c) => {
+                c.classList.remove('open');
+                c.innerHTML = '<span class="face-back">•</span>';
+                c.setAttribute('aria-label', `Kartu tertutup ${Number(c.dataset.index) + 1}`);
+              });
+              memFlipped = [];
+              memLocked = false;
+            }, 680);
+          }
+        }
+      }
+
+      document.getElementById('memResetBtn').addEventListener('click', () => {
+        playSoftClick();
+        initMemory();
+      });
+      document.querySelectorAll('[data-mem-pairs]').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('[data-mem-pairs]').forEach((p) => p.classList.remove('active'));
+          pill.classList.add('active');
+          memPairs = Number(pill.getAttribute('data-mem-pairs'));
+          initMemory();
+        });
+      });
+
+      // ============================================================
+      // GAME 4: TAHAN IMPULS (Go / No-Go)
+      // ============================================================
+      const GNG_TOTAL = 20;
+      let gngRunning = false;
+      let gngIndex = 0;
+      let gngCurrent = null; // 'go' | 'nogo' | null
+      let gngResponded = false;
+      let gngHits = 0;
+      let gngErrors = 0;
+      let gngTimers = [];
+
+      function stopGonogoTimers() {
+        gngTimers.forEach((t) => clearTimeout(t));
+        gngTimers = [];
+        gngRunning = false;
+        gngCurrent = null;
+      }
+
+      function setGngStatus(text, kind = '') {
+        const el = document.getElementById('gngStatus');
+        el.textContent = text;
+        el.className = 'status-bar' + (kind ? ` ${kind}` : '');
+      }
+
+      function resetGonogoUI() {
+        stopGonogoTimers();
+        gngIndex = 0;
+        gngHits = 0;
+        gngErrors = 0;
+        document.getElementById('gngLeft').textContent = String(GNG_TOTAL);
+        document.getElementById('gngHits').textContent = '0';
+        document.getElementById('gngMiss').textContent = '0';
+        const stage = document.getElementById('gngStage');
+        stage.className = 'gonogo-stage';
+        document.getElementById('gngSymbol').textContent = '🎯';
+        document.getElementById('gngWord').textContent = 'SIAP';
+        document.getElementById('gngHint').textContent = 'Ketuk hanya untuk 🌿 FOKUS';
+        document.getElementById('gngStartBtn').disabled = false;
+        document.getElementById('gngStartBtn').textContent = 'Mulai Ronde (20 Sinyal)';
+        setGngStatus('Siap melatih kontrol impuls? Tekan "Mulai Ronde".');
+      }
+
+      function startGonogo() {
+        stopGonogoTimers();
+        ensureAudio();
+        gngRunning = true;
+        gngIndex = 0;
+        gngHits = 0;
+        gngErrors = 0;
+        document.getElementById('gngLeft').textContent = String(GNG_TOTAL);
+        document.getElementById('gngHits').textContent = '0';
+        document.getElementById('gngMiss').textContent = '0';
+        document.getElementById('gngStartBtn').disabled = true;
+        document.getElementById('gngStartBtn').textContent = 'Sedang Berjalan...';
+        setGngStatus('Perhatikan sinyal. Tahan impuls saat DISTRACT!');
+        scheduleNextSignal();
+      }
+
+      function scheduleNextSignal() {
+        if (!gngRunning) return;
+        const stage = document.getElementById('gngStage');
+        stage.className = 'gonogo-stage';
+        gngCurrent = null;
+        gngResponded = false;
+        document.getElementById('gngSymbol').textContent = '·';
+        document.getElementById('gngWord').textContent = 'Fokus...';
+        document.getElementById('gngHint').textContent = 'Tunggu sinyal berikutnya';
+
+        if (gngIndex >= GNG_TOTAL) {
+          finishGonogo();
+          return;
+        }
+
+        const gap = 500 + Math.floor(Math.random() * 550);
+        const t = setTimeout(() => {
+          if (!gngRunning) return;
+          gngIndex += 1;
+          document.getElementById('gngLeft').textContent = String(GNG_TOTAL - gngIndex);
+          // 65% Go, 35% No-Go
+          gngCurrent = Math.random() < 0.65 ? 'go' : 'nogo';
+          gngResponded = false;
+
+          if (gngCurrent === 'go') {
+            stage.className = 'gonogo-stage is-go';
+            document.getElementById('gngSymbol').textContent = '🌿';
+            document.getElementById('gngWord').textContent = 'FOKUS — KETUK!';
+            document.getElementById('gngHint').textContent = 'Ketuk area ini atau tekan Spasi';
+          } else {
+            stage.className = 'gonogo-stage is-nogo';
+            document.getElementById('gngSymbol').textContent = '📵';
+            document.getElementById('gngWord').textContent = 'DISTRACT — TAHAN!';
+            document.getElementById('gngHint').textContent = 'Jangan ketuk, biarkan lewat';
+          }
+
+          const showMs = gngCurrent === 'go' ? 1050 : 950;
+          const endT = setTimeout(() => {
+            if (!gngRunning) return;
+            if (!gngResponded) {
+              if (gngCurrent === 'nogo') {
+                gngHits += 1;
+                document.getElementById('gngHits').textContent = String(gngHits);
+                playTone(440, 0.08, 'sine', 0.04);
+                setGngStatus('Bagus! Berhasil menahan diri.', 'ok');
+              } else {
+                gngErrors += 1;
+                document.getElementById('gngMiss').textContent = String(gngErrors);
+                setGngStatus('Terlewat! Ketuk lebih sigap saat FOKUS.', 'err');
+              }
+            }
+            scheduleNextSignal();
+          }, showMs);
+          gngTimers.push(endT);
+        }, gap);
+        gngTimers.push(t);
+      }
+
+      function handleGonogoTap() {
+        if (!gngRunning || !gngCurrent || gngResponded) return;
+        ensureAudio();
+        gngResponded = true;
+        if (gngCurrent === 'go') {
+          gngHits += 1;
+          document.getElementById('gngHits').textContent = String(gngHits);
+          playTone(587.33, 0.1, 'sine', 0.07);
+          setGngStatus('Tepat sasaran!', 'ok');
+        } else {
+          gngErrors += 1;
+          document.getElementById('gngMiss').textContent = String(gngErrors);
+          playError();
+          setGngStatus('Terkecoh distraksi! Coba tahan tanganmu.', 'err');
+        }
+      }
+
+      function finishGonogo() {
+        stopGonogoTimers();
+        const accuracy = Math.round((gngHits / GNG_TOTAL) * 100);
+        const stage = document.getElementById('gngStage');
+        stage.className = 'gonogo-stage';
+        document.getElementById('gngSymbol').textContent = '✨';
+        document.getElementById('gngWord').textContent = `Akurasi ${accuracy}%`;
+        document.getElementById('gngHint').textContent = `${gngHits} benar dari ${GNG_TOTAL} sinyal`;
+        document.getElementById('gngStartBtn').disabled = false;
+        document.getElementById('gngStartBtn').textContent = 'Main Ronde Baru';
+        playSuccess();
+
+        if (state.bestGonogo === null || accuracy > state.bestGonogo) {
+          state.bestGonogo = accuracy;
+          saveState();
+          setGngStatus(`Rekor baru! Akurasi ${accuracy}% (${gngHits}/${GNG_TOTAL}).`, 'ok');
+        } else {
+          setGngStatus(`Ronde selesai! Akurasi ${accuracy}% (${gngHits}/${GNG_TOTAL}).`, 'ok');
+        }
+        recordSessionComplete(`Sesi Tahan Impuls selesai (${accuracy}%).`);
+      }
+
+      document.getElementById('gngStartBtn').addEventListener('click', startGonogo);
+      document.getElementById('gngStage').addEventListener('click', handleGonogoTap);
+      document.addEventListener('keydown', (e) => {
+        if (activeView === 'gonogo' && gngRunning && e.code === 'Space') {
+          e.preventDefault();
+          handleGonogoTap();
+        }
+      });
+
+      // ============================================================
+      // RESET NAPAS 4-4-4 MODAL
+      // ============================================================
+      const breathModal = document.getElementById('breathModal');
+      const breathCircle = document.getElementById('breathCircle');
+      const breathLabel = document.getElementById('breathLabel');
+      const breathSub = document.getElementById('breathSub');
+      const breathStartBtn = document.getElementById('breathStartBtn');
+      let breathTimers = [];
+      let breathActive = false;
+
+      function clearBreath() {
+        breathTimers.forEach((t) => clearTimeout(t));
+        breathTimers = [];
+        breathActive = false;
+        breathCircle.classList.remove('expand');
+        breathCircle.textContent = '4';
+        breathLabel.textContent = 'Siap mulai';
+        breathSub.textContent = 'Tekan tombol di bawah untuk memulai 3 siklus.';
+        breathStartBtn.disabled = false;
+        breathStartBtn.textContent = 'Mulai';
+      }
+
+      function runBreathCycle(cycle) {
+        if (!breathActive) return;
+        if (cycle > 3) {
+          breathActive = false;
+          breathCircle.classList.remove('expand');
+          breathCircle.textContent = '✓';
+          breathLabel.textContent = 'Selesai — pikiran lebih jernih';
+          breathSub.textContent = 'Sekarang kamu siap latihan fokus.';
+          breathStartBtn.disabled = false;
+          breathStartBtn.textContent = 'Ulangi';
+          playSuccess();
+          return;
+        }
+
+        const phases = [
+          { label: 'Tarik napas pelan', sub: `Siklus ${cycle} dari 3`, expand: true },
+          { label: 'Tahan sebentar', sub: `Siklus ${cycle} dari 3`, expand: true },
+          { label: 'Hembuskan perlahan', sub: `Siklus ${cycle} dari 3`, expand: false }
+        ];
+
+        phases.forEach((p, idx) => {
+          const base = idx * 4000;
+          const t = setTimeout(() => {
+            if (!breathActive) return;
+            breathLabel.textContent = p.label;
+            breathSub.textContent = p.sub;
+            breathCircle.classList.toggle('expand', p.expand);
+            playTone(idx === 0 ? 330 : idx === 1 ? 392 : 262, 0.18, 'sine', 0.05);
+            for (let s = 0; s < 4; s++) {
+              const ct = setTimeout(() => {
+                if (breathActive) breathCircle.textContent = String(4 - s);
+              }, s * 1000);
+              breathTimers.push(ct);
+            }
+          }, base);
+          breathTimers.push(t);
+        });
+
+        const nextT = setTimeout(() => runBreathCycle(cycle + 1), 12000);
+        breathTimers.push(nextT);
+      }
+
+      document.getElementById('breathOpenBtn').addEventListener('click', () => {
+        clearBreath();
+        breathModal.classList.add('open');
+      });
+      document.getElementById('breathCloseBtn').addEventListener('click', () => {
+        clearBreath();
+        breathModal.classList.remove('open');
+      });
+      breathModal.addEventListener('click', (e) => {
+        if (e.target === breathModal) {
+          clearBreath();
+          breathModal.classList.remove('open');
+        }
+      });
+      breathStartBtn.addEventListener('click', () => {
+        ensureAudio();
+        clearBreath();
+        breathActive = true;
+        breathStartBtn.disabled = true;
+        breathStartBtn.textContent = 'Sedang Berjalan...';
+        runBreathCycle(1);
+      });
+
+      // Init
+      renderSoundBtn();
+      updateHomeStats();
+    })();
+  </script>
+</body>
+</html>
